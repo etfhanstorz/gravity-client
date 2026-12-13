@@ -9,6 +9,11 @@ use serde::Serialize;
 use tauri::AppHandle;
 use tauri_plugin_updater::UpdaterExt;
 
+/// A test build (scripts/release.ps1 -Test) installs next to your own Gravity
+/// as "Gravity Client Test". It never updates: a release would install over
+/// the real "Gravity Client".
+const TEST: bool = option_env!("GRAVITY_TEST").is_some();
+
 /// Same shape as the personal updater's status, so the UI handles both.
 #[derive(Debug, Clone, Serialize)]
 pub struct Status {
@@ -16,8 +21,8 @@ pub struct Status {
     /// When this build was made (unix seconds).
     pub built: u64,
     pub source: String,
-    /// "current", "ready" (a newer release is out) or "offline" (couldn't
-    /// reach GitHub).
+    /// "current", "ready" (a newer release is out), "offline" (couldn't
+    /// reach GitHub) or "test" (a test build, which doesn't update).
     pub state: &'static str,
     pub changed: Vec<String>,
     pub changed_count: usize,
@@ -60,6 +65,10 @@ pub async fn status(app: &AppHandle) -> Status {
         notes: None,
         error: None,
     };
+    if TEST {
+        s.state = "test";
+        return s;
+    }
     let check = match updater(app) {
         Ok(u) => u.check().await.map_err(|e| e.to_string()),
         Err(e) => Err(e),
@@ -82,6 +91,9 @@ pub async fn status(app: &AppHandle) -> Status {
 /// Downloads the new release, checks its signature, installs it and opens
 /// Gravity again.
 pub async fn start(app: AppHandle, progress: ProgressFn) -> Result<(), String> {
+    if TEST {
+        return Err("This is a test build: it doesn't update".into());
+    }
     let up = updater(&app)?
         .check()
         .await

@@ -122,6 +122,7 @@ fn save_settings(mut value: Settings) -> Res<()> {
 
 #[tauri::command]
 fn set_curseforge_key(key: String) -> Res<()> {
+    personal_only()?;
     let mut s = settings::load();
     s.curseforge_key = key.trim().to_string();
     settings::save(&s).map_err(errx)
@@ -911,6 +912,7 @@ async fn curseforge_search(
     sort: Option<String>,
     kind: String,
 ) -> Res<modrinth::SearchResult> {
+    personal_only()?;
     let p = match profile_id {
         Some(id) => Some(profiles::get(&id).map_err(errx)?),
         None => None,
@@ -928,6 +930,7 @@ async fn curseforge_search(
 
 #[tauri::command]
 async fn curseforge_project(id: String) -> Res<modrinth::Project> {
+    personal_only()?;
     curseforge::project(cf_id(&id)?).await.map_err(errx)
 }
 
@@ -937,6 +940,7 @@ fn curseforge_installed(
     kind: modrinth::Kind,
     world: Option<String>,
 ) -> Res<Vec<String>> {
+    personal_only()?;
     curseforge::installed(&profile_id, kind, world.as_deref()).map_err(errx)
 }
 
@@ -947,6 +951,7 @@ async fn curseforge_install(
     kind: modrinth::Kind,
     world: Option<String>,
 ) -> Res<modrinth::Installed> {
+    personal_only()?;
     let p = profiles::get(&profile_id).map_err(errx)?;
     curseforge::install(&p, cf_id(&project_id)?, kind, world.as_deref())
         .await
@@ -959,6 +964,7 @@ async fn curseforge_modpack_install(
     project_id: String,
     title: String,
 ) -> Res<curseforge::ModpackInstalled> {
+    personal_only()?;
     let progress = progress_fn(&app);
     curseforge::install_modpack(cf_id(&project_id)?, &title, &progress)
         .await

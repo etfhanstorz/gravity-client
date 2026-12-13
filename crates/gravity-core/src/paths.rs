@@ -6,7 +6,8 @@ pub fn root() -> PathBuf {
     }
     dirs::data_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("GravityClient")
+        // A test build of the public edition keeps its own folder.
+        .join(option_env!("GRAVITY_DATA_NAME").unwrap_or("GravityClient"))
 }
 
 pub fn versions() -> PathBuf {

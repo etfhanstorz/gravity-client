@@ -696,3 +696,6 @@ body.compact .side-art { display: none; }
 .edition-public [data-personal],
 .edition-public #page-customize .sect > .card:not(.cz-presets) {display:none !important}
 .edition-public .upd-files #upd-list { white-space: pre-wrap; font-family: inherit; }
+.banner.preview { max-width: 1180px; margin: 0 auto 14px; }
+.banner.preview .preview-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #fff; flex: none; }
+.banner.preview .preview-ic svg { width: 18px; height: 18px; }

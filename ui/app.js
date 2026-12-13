@@ -124,7 +124,7 @@ async function renderProfiles() {
       <div class="row between"><div class="t">${esc(p.name)}</div>${p.id === state.selected ? '<span class="pill accent">In use</span>' : ""}</div>
       <div class="row wrap"><span class="pill">${LOADER_ICON[p.loader] || LOADER_ICON.vanilla}${loaderName(p.loader)}</span>${p.imported_from ? '<span class="pill">From Lunar</span>' : ""}
         <span class="pill">${p.last_played ? "Played " + new Date(p.last_played * 1000).toLocaleDateString() : "Never played"}</span></div>
-      ${state.settings?.play_with_lunar && state.lunarLaunch ? `<label class="field"><span>Plays in Lunar profile</span><select data-k="lunar_profile">
+      ${state.settings?.play_with_lunar && state.lunarLaunch && !state.preview ? `<label class="field"><span>Plays in Lunar profile</span><select data-k="lunar_profile">
         <option value="">Automatic${lunarPickName(p) ? " (" + esc(lunarPickName(p)) + ")" : ""}</option>
         ${state.lunarLaunch.profiles.map((l) => `<option value="${esc(l.id)}" ${p.lunar_profile === l.id ? "selected" : ""}>${esc(l.name)}${l.game_version ? " · " + esc(l.game_version) : ""}</option>`).join("")}
       </select></label>` : ""}
@@ -257,7 +257,7 @@ async function refreshStatus() {
   const s = state.status = await call("game_status", {}, true);
   const busy = s.running || s.launching;
   $("play-btn").disabled = busy;
-  const viaLunar = state.settings?.play_with_lunar;
+  const viaLunar = state.settings?.play_with_lunar && !state.preview;
   $("play-label").textContent = s.running ? "Running" : s.launching ? "Starting…" : viaLunar ? "Play in Lunar" : "Play";
   const pn = profile()?.name;
   $("play-btn").title = (pn ? `Play ${pn}` : "Play") + (viaLunar ? ". Starts Minecraft through Lunar Client, with your Lunar sign-in. Change this in Settings." : "");
@@ -510,7 +510,8 @@ const KINDS = {
 };
 state.disc.kind = "mod";
 state.disc.source = localStorage.getItem("gravity-disc-source") || "modrinth";
-const isCf = () => state.disc.source === "curseforge";
+// CurseForge is in the personal edition only (its API key can't be shared).
+const isCf = () => state.disc.source === "curseforge" && state.edition !== "public" && !state.preview;
 const srcName = () => isCf() ? "CurseForge" : "Modrinth";
 state.disc.cat = ""; state.disc.loading = false; state.disc.total = 0; state.disc.seq = 0;
 function renderKind() {
@@ -1120,7 +1121,10 @@ async function checkUpdate() {
 }
 function renderUpdate(s) {
   state.upd.s = s;
+  // The preview shows what a public user who's up to date sees.
+  if (state.preview) return renderGithubUpdate({ state: "current", version: s.version });
   if (state.edition === "public") return renderGithubUpdate(s);
+  $("upd-files").querySelector("summary").textContent = "What changed";
   const n = s.changed_count, files = `${n} file${n === 1 ? "" : "s"}`;
   // Wait for edits to settle before offering the update.
   const settled = !s.last_change || Date.now() / 1000 - s.last_change > 90;
@@ -1149,6 +1153,7 @@ function renderGithubUpdate(s) {
     current: "Up to date · updates come from GitHub",
     ready: `Gravity ${s.new_version} is ready to install`,
     offline: "Couldn't reach GitHub to check for updates",
+    test: "Test build · it doesn't update itself",
   }[s.state] || s.state;
   $("upd-go2").classList.toggle("hidden", !ready);
   $("upd-go2").disabled = state.upd.busy;
@@ -1179,6 +1184,20 @@ async function startUpdate() {
 $("upd-go").onclick = $("upd-go2").onclick = startUpdate;
 $("upd-later").onclick = () => { state.upd.later = Date.now() + 6 * 3600 * 1000; $("upd-banner").classList.add("hidden"); };
 $("upd-check").onclick = async () => { $("upd-state").textContent = "Checking…"; await checkUpdate(); };
+
+// ---------- public edition preview (personal edition only) ----------
+// Puts the public edition's look over this one; the backend stays personal.
+function setPreview(on) {
+  state.preview = on;
+  document.body.classList.toggle("edition-public", on);
+  $("preview-bar").classList.toggle("hidden", !on);
+  if (state.upd.s) renderUpdate(state.upd.s);
+  refreshStatus();
+  state.disc.offset = 0; state.disc.cat = state.disc.kind === "modpack" ? "foryou" : ""; renderKind();
+  go(on ? "mods" : "settings");
+}
+$("preview-public").onclick = () => setPreview(true);
+$("preview-exit").onclick = () => setPreview(false);
 
 // ---------- settings ----------
 function loadSettingsForm() {
@@ -1223,6 +1242,7 @@ $("set-save").onclick = async () => {
     // Play through Lunar is personal-only.
     state.settings.play_with_lunar = false;
   }
+  renderKind();
   await loadLunarLaunch();
   let themeSave;
   Theme.init(state.settings.theme, state.settings.saved_themes, (theme, saved) => {

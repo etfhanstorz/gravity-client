@@ -53,6 +53,11 @@
       <button class="btn" id="upd-later">Later</button>
       <button class="btn primary" id="upd-go">Update now</button>
     </div>
+    <div id="preview-bar" class="banner preview hidden">
+      <div class="preview-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z"/><circle cx="10" cy="10" r="2.4"/></svg></div>
+      <div class="grow"><b>Previewing the public edition</b> <span class="muted">This is how Gravity looks to people who download it from GitHub. Underneath it's still your edition, and nothing is changed.</span></div>
+      <button class="btn primary" id="preview-exit">Back to my edition</button>
+    </div>
     <!-- MODS -->
     <section class="page active" id="page-mods">
       <div class="page-head">
@@ -91,7 +96,7 @@
     <section class="page" id="page-discover">
       <div class="disc-hero">
         <h1>Discover</h1>
-        <div class="seg disc-source" id="disc-source" title="Where to search">
+        <div class="seg disc-source" id="disc-source" title="Where to search" data-personal>
           <button data-v="modrinth" class="on">Modrinth</button><button data-v="curseforge">CurseForge</button>
         </div>
         <div class="seg disc-kinds" id="disc-kind">
@@ -298,6 +303,11 @@
           <details id="upd-files" class="upd-files hidden"><summary class="small muted">What changed</summary><div id="upd-list"></div></details>
         </div>
         <div class="card grid" data-personal>
+          <h2>Public edition</h2>
+          <p class="muted small" style="margin:0">See Gravity the way people who download it from GitHub see it: theme presets only, and no Ask AI, Remote Play, Play through Lunar or Lunar mod sync.</p>
+          <div class="row"><button class="btn" id="preview-public">Preview the public edition</button></div>
+        </div>
+        <div class="card grid" data-personal>
           <h2>Microsoft sign-in</h2>
           <label class="field"><span>Azure application (client) ID</span><input type="text" id="set-client" placeholder="00000000-0000-0000-0000-000000000000"></label>
           <p class="muted small" style="margin:0">Microsoft needs an app ID to sign in. Make a free one in the Azure portal (personal Microsoft accounts, "Allow public client flows" on), then request Minecraft API access from Mojang. The README has the steps.</p>
@@ -313,7 +323,7 @@
         </div>
         <p class="muted small" style="margin:0">Questions go only to this server, with the latest Minecraft news and your current profile's version and mod list. The token is stored in Gravity's settings file on this PC and never shown again here.</p>
       </div>
-      <div class="card grid" style="margin-top:14px">
+      <div class="card grid" style="margin-top:14px" data-personal>
         <h2>CurseForge</h2>
         <label class="field"><span>API key <b id="set-cf-has" class="muted small"></b></span><div class="row"><input type="password" id="set-cf-key" placeholder="Paste your CurseForge API key" autocomplete="off"><button class="btn" id="set-cf-key-save">Save key</button></div></label>
         <p class="muted small" style="margin:0">Discover can search CurseForge too, with a free key from <a href="#" id="set-cf-console">console.curseforge.com</a>. The key is stored in Gravity's settings file on this PC and never shown again here. Some authors only allow downloads from CurseForge itself; Gravity tells you when a file is one of those.</p>

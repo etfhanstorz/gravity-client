@@ -11,32 +11,55 @@
 #     dist-public\. Nothing is pushed or uploaded. Don't install it on a PC that
 #     has your own Gravity: both install as "Gravity Client".
 #
+#   pwsh scripts/release.ps1 -Test
+#     Builds a test copy of the public edition into dist-test\ that installs
+#     next to your own Gravity as "Gravity Client Test", with its own data
+#     folder (%APPDATA%\GravityClientTest). It never updates itself.
+#
 # Bump the version in Cargo.toml and commit first: each version is released once.
-param([string]$Notes, [switch]$DryRun)
+param([string]$Notes, [switch]$DryRun, [switch]$Test)
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 $version = (Select-String -Path (Join-Path $root "Cargo.toml") -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
 $tag = "v$version"
 
-if ($DryRun) {
-    $key = Join-Path $env:USERPROFILE ".tauri\gravity-updater.key"
-    if (-not (Test-Path $key)) { throw "No update signing key at $key" }
-    $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw $key
-    $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
+if ($DryRun -or $Test) {
+    if (-not $Test) {
+        $key = Join-Path $env:USERPROFILE ".tauri\gravity-updater.key"
+        if (-not (Test-Path $key)) { throw "No update signing key at $key" }
+        $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw $key
+        $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
+    }
     # The client ID the release gets from the GRAVITY_MS_CLIENT_ID variable on GitHub.
     $home_ = if ($env:GRAVITY_HOME) { $env:GRAVITY_HOME } else { Join-Path $env:APPDATA "GravityClient" }
     $settings = Join-Path $home_ "settings.json"
     if (Test-Path $settings) { $env:GRAVITY_MS_CLIENT_ID = (Get-Content -Raw $settings | ConvertFrom-Json).ms_client_id }
     # Its own build folder, so your own Gravity's build isn't redone each time.
-    $env:CARGO_TARGET_DIR = Join-Path $root "target\public"
+    $env:CARGO_TARGET_DIR = Join-Path $root ($Test ? "target\public-test" : "target\public")
+    $config = "tauri.public.conf.json"
+    if ($Test) {
+        $env:GRAVITY_TEST = "1"
+        $env:GRAVITY_DATA_NAME = "GravityClientTest"
+        $config = "tauri.test.conf.json"
+    }
     # Like the GitHub build: no paths from this PC in the program.
     # (Encoded flags are split on 0x1F, not spaces: the folder name may have one.)
     $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$root=.$([char]0x1F)--remap-path-prefix=$env:USERPROFILE=~"
     Push-Location (Join-Path $root "app")
     try {
-        cargo tauri build --ci --features public --config tauri.public.conf.json -- --no-default-features
+        cargo tauri build --ci --features public --config $config -- --no-default-features
         if ($LASTEXITCODE) { throw "Build failed" }
     } finally { Pop-Location }
+    if ($Test) {
+        $out = Join-Path $root "dist-test"
+        New-Item -ItemType Directory -Force $out | Out-Null
+        $setup = Get-ChildItem (Join-Path $env:CARGO_TARGET_DIR "release\bundle\nsis") -Filter "*_${version}_*-setup.exe" | Select-Object -First 1
+        if (-not $setup) { throw "The build made no installer" }
+        $dest = Join-Path $out "Gravity-Client-Test-Setup-$version.exe"
+        Copy-Item $setup.FullName $dest -Force
+        Write-Host "Test installer: $dest" -ForegroundColor Green
+        return
+    }
     $out = Join-Path $root "dist-public"
     & (Join-Path $PSScriptRoot "package-release.ps1") -Bundle (Join-Path $env:CARGO_TARGET_DIR "release\bundle\nsis") `
         -Out $out -UrlBase "https://github.com/etfhanstorz/gravity-client/releases/download/$tag" -Notes ($Notes ?? "Dry run")

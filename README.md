@@ -13,7 +13,7 @@ Get the newest **Gravity-Client-Setup-&lt;version&gt;.exe** from [Releases](http
 
 Windows may say **"Windows protected your PC"**. Gravity isn't signed with a paid certificate, so Windows doesn't recognise it yet. Click **More info**, then **Run anyway**. The installer needs no admin rights, and Gravity opens when it's done. After that, Gravity updates itself from this page's releases.
 
-You need Windows 10 or 11 and a Microsoft account that owns Minecraft: Java Edition. Modrinth works out of the box. For CurseForge, paste your own free API key in Settings → CurseForge.
+You need Windows 10 or 11 and a Microsoft account that owns Minecraft: Java Edition. Mods, modpacks, shaders and packs come from Modrinth, with no account or key needed.
 
 Every release is built from this repository by GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)), so you can check what's in it.
 
@@ -26,6 +26,7 @@ This code builds two editions of Gravity:
 | | Public (the release) | Personal |
 |---|---|---|
 | Mods, Discover, Profiles, Vanilla, Accounts | ✓ | ✓ |
+| Discover sources | Modrinth | Modrinth and CurseForge |
 | Themes | Presets | Full editor, saved and shared themes |
 | Lunar | Import a profile (mods are copied) | Import, mod sync with Lunar, Play through Lunar |
 | Gravity AI, Remote Play | | ✓ |
@@ -49,7 +50,7 @@ For profiles synced with Lunar, shaders and resource packs are also copied into 
 
 ### CurseForge
 
-Discover has a **Modrinth / CurseForge** switch. CurseForge needs your own free API key from <https://console.curseforge.com> (Settings → CurseForge; stored in `settings.json`, never shown again in the UI). The search box also takes a project ID (under About Project on a CurseForge page). CurseForge gives some new keys everything except search; Gravity says so when that happens, and searching by ID still works. Mods come with their required dependencies (Fabric API is taken from Modrinth so Lunar-shared profiles keep it to themselves, and a dependency you already have under another file name isn't added twice). Shaders, resource packs and data packs go where Modrinth ones do; modpacks become new profiles. Gravity remembers what it installed from CurseForge in the profile's `curseforge.json`. Some authors only allow downloads from CurseForge itself: those files have no download link, so Gravity says which ones and you get them from their CurseForge page.
+Personal edition only: CurseForge's API terms don't allow sharing a key, so the public release leaves CurseForge out. Discover has a **Modrinth / CurseForge** switch. CurseForge needs your own free API key from <https://console.curseforge.com> (Settings → CurseForge; stored in `settings.json`, never shown again in the UI). The search box also takes a project ID (under About Project on a CurseForge page). CurseForge gives some new keys everything except search; Gravity says so when that happens, and searching by ID still works. Mods come with their required dependencies (Fabric API is taken from Modrinth so Lunar-shared profiles keep it to themselves, and a dependency you already have under another file name isn't added twice). Shaders, resource packs and data packs go where Modrinth ones do; modpacks become new profiles. Gravity remembers what it installed from CurseForge in the profile's `curseforge.json`. Some authors only allow downloads from CurseForge itself: those files have no download link, so Gravity says which ones and you get them from their CurseForge page.
 
 ### Updates and compatibility
 
@@ -102,6 +103,8 @@ The public edition checks this repository's latest release every few hours (`lat
 
 1. Bump the version in `Cargo.toml` and commit.
 2. `pwsh scripts/release.ps1 -Notes "What's new"` tags the commit `v<version>` and pushes it. GitHub Actions builds the installer and publishes the release, with the install steps (`.github/release-header.md`) above your notes.
+
+`pwsh scripts/release.ps1 -Test` builds a test copy of the public edition into `dist-test\` that installs next to the personal edition as **Gravity Client Test**, with its own data folder (`%APPDATA%\GravityClientTest`), and never updates itself.
 
 `pwsh scripts/release.ps1 -DryRun` builds the same signed installer and `latest.json` into `dist-public\` without pushing anything. To check the updater against a `latest.json` (it must be offered, and its signature must check out): `cargo run -p gravity-client --no-default-features --features public --example update_check -- <url>`.
 
