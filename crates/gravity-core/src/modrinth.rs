@@ -610,10 +610,14 @@ pub struct Update {
 /// Newer builds of the profile's enabled mods (Modrinth, plus CurseForge for
 /// files Gravity installed from there when a key is saved).
 pub async fn check_updates(profile: &Profile) -> Result<Vec<Update>> {
+    #[allow(unused_mut)]
     let mut out = updates_for(profile, None).await?;
-    let have: HashSet<String> = out.iter().map(|u| u.file.clone()).collect();
-    if let Ok(cf) = crate::curseforge::check_updates(profile).await {
-        out.extend(cf.into_iter().filter(|u| !have.contains(&u.file)));
+    #[cfg(feature = "personal")]
+    {
+        let have: HashSet<String> = out.iter().map(|u| u.file.clone()).collect();
+        if let Ok(cf) = crate::curseforge::check_updates(profile).await {
+            out.extend(cf.into_iter().filter(|u| !have.contains(&u.file)));
+        }
     }
     Ok(out)
 }
@@ -624,11 +628,16 @@ pub async fn update_file(profile: &Profile, file: &str) -> Result<Option<Update>
     if let Some(u) = updates_for(profile, Some(&only)).await?.into_iter().next() {
         return Ok(Some(u));
     }
-    Ok(crate::curseforge::check_updates(profile)
-        .await
-        .unwrap_or_default()
-        .into_iter()
-        .find(|u| u.file == file))
+    #[cfg(feature = "personal")]
+    {
+        return Ok(crate::curseforge::check_updates(profile)
+            .await
+            .unwrap_or_default()
+            .into_iter()
+            .find(|u| u.file == file));
+    }
+    #[cfg(not(feature = "personal"))]
+    Ok(None)
 }
 
 async fn updates_for(profile: &Profile, only: Option<&HashSet<String>>) -> Result<Vec<Update>> {
@@ -694,6 +703,7 @@ pub async fn apply_update(profile: &Profile, u: &Update) -> Result<()> {
     if u.file != u.new_file {
         crate::mods::remove(&profile.id, &u.file)?;
     }
+    #[cfg(feature = "personal")]
     if let Some((mod_id, file_id)) = u.curseforge {
         crate::curseforge::record_update(&profile.id, mod_id, file_id, &u.new_file)?;
     }

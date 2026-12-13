@@ -3,6 +3,12 @@ name = "gravity-core"
 version.workspace = true
 edition.workspace = true
 
+[features]
+# personal: Ask AI (and the game log it reads) and CurseForge. The public
+# edition builds without them, so that code isn't in its program at all.
+default = ["personal"]
+personal = []
+
 [dependencies]
 anyhow = "1"
 dirs = "6"
@@ -18,3 +24,15 @@ tokio = { version = "1", features = ["full"] }
 uuid = { version = "1", features = ["v4"] }
 flate2 = "1"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[[example]]
+name = "ai_prompt"
+required-features = ["personal"]
+
+[[example]]
+name = "game_log"
+required-features = ["personal"]
+
+[[example]]
+name = "lunar_sync_check"
+required-features = ["personal"]

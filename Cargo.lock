@@ -1347,7 +1347,7 @@ dependencies = [
 
 [[package]]
 name = "gravity-client"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "gravity-core",
@@ -1358,11 +1358,12 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-updater",
  "tokio",
+ "windows",
 ]
 
 [[package]]
 name = "gravity-core"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "dirs 6.0.0",
@@ -1382,7 +1383,7 @@ dependencies = [
 
 [[package]]
 name = "gravity-stream"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "axum",

@@ -216,6 +216,7 @@ pub fn link(p: &mut Profile) -> Result<Vec<String>> {
 
 /// Turns sync off: the profile gets its own copy of Lunar's mods (Lunar's
 /// folder is left as it is), plus Fabric API back from `gravity-mods`.
+#[cfg(feature = "personal")]
 pub fn unlink(p: &mut Profile) -> Result<()> {
     let mods = profiles::mods_dir(&p.id);
     if is_link(&mods) {
@@ -239,6 +240,7 @@ pub fn unlink(p: &mut Profile) -> Result<()> {
 
 /// Links every imported profile that should sync but isn't yet (profiles
 /// imported before sync existed). Returns (profile name, mods added to Lunar).
+#[cfg(feature = "personal")]
 pub fn sync_all() -> Vec<(String, Result<Vec<String>>)> {
     let mut out = Vec::new();
     for mut p in profiles::list().unwrap_or_default() {

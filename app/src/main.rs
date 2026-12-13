@@ -13,12 +13,15 @@ mod updater;
 #[cfg(feature = "public")]
 #[path = "updater_github.rs"]
 mod updater;
+mod window;
 
 use gravity_core::launch::{QuickPlay, SessionTracker};
 use gravity_core::settings::Settings;
+#[cfg(feature = "personal")]
+use gravity_core::curseforge;
 use gravity_core::{
-    Progress, ProgressFn, auth, compat, curseforge, install, launch, lunar, modrinth, mods,
-    profiles, settings, versions,
+    Progress, ProgressFn, auth, compat, install, launch, lunar, modrinth, mods, profiles, settings,
+    versions,
 };
 use serde::Serialize;
 use std::sync::{Arc, Mutex};
@@ -34,15 +37,6 @@ const EDITION: &str = if cfg!(feature = "public") {
     "personal"
 };
 const PERSONAL: bool = cfg!(feature = "personal");
-
-/// Refuses features the public edition leaves out.
-fn personal_only() -> Res<()> {
-    if PERSONAL {
-        Ok(())
-    } else {
-        Err("That isn't part of this edition of Gravity".into())
-    }
-}
 
 /// The Azure app (client) ID for Microsoft sign-in. The public build has it
 /// built in (GRAVITY_MS_CLIENT_ID when it was built); otherwise it's the one
@@ -86,7 +80,9 @@ struct Running {
 #[derive(Default)]
 struct AppState {
     running: Arc<Mutex<Option<Running>>>,
+    #[cfg(feature = "personal")]
     stream: tokio::sync::Mutex<Option<gravity_stream::StreamHandle>>,
+    #[cfg(feature = "personal")]
     stream_url: Mutex<Option<String>>,
     launching: Mutex<bool>,
 }
@@ -120,14 +116,15 @@ fn save_settings(mut value: Settings) -> Res<()> {
     settings::save(&value).map_err(errx)
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 fn set_curseforge_key(key: String) -> Res<()> {
-    personal_only()?;
     let mut s = settings::load();
     s.curseforge_key = key.trim().to_string();
     settings::save(&s).map_err(errx)
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 fn set_ai_token(token: String) -> Res<()> {
     let mut s = settings::load();
@@ -154,6 +151,7 @@ async fn news_notes(id: String) -> Res<String> {
         .ok_or_else(|| "Couldn't load the patch notes".into())
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn ai_ask(
     question: String,
@@ -161,7 +159,6 @@ async fn ai_ask(
     profile_id: Option<String>,
     with_log: Option<bool>,
 ) -> Res<gravity_core::ai::Answer> {
-    personal_only()?;
     let cfg = settings::load().ai;
     let t0 = std::time::Instant::now();
     eprintln!(
@@ -196,9 +193,9 @@ async fn ai_ask(
     r.map_err(errx)
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn ai_models() -> Res<Vec<String>> {
-    personal_only()?;
     gravity_core::ai::models(&settings::load().ai)
         .await
         .map_err(errx)
@@ -554,7 +551,7 @@ async fn launch_inner(app: &AppHandle, profile_id: &str, quick_play: Option<Quic
 
 fn game_window(state: &AppState) -> Option<isize> {
     let pid = state.running.lock().unwrap().as_ref()?.pid;
-    gravity_stream::input::find_window_for_pid(pid)
+    window::find_window_for_pid(pid)
 }
 
 /// Saves and closes the game (like clicking X), applies mod changes, reopens
@@ -565,7 +562,7 @@ fn restart_with_changes(state: State<'_, AppState>) -> Res<()> {
     if let Some(r) = state.running.lock().unwrap().as_mut() {
         r.restart = true;
     }
-    gravity_stream::input::request_close(hwnd);
+    window::request_close(hwnd);
     Ok(())
 }
 
@@ -584,7 +581,7 @@ fn stop_game(state: State<'_, AppState>, force: bool) -> Res<()> {
             .spawn()
             .map_err(err)?;
     } else if let Some(h) = game_window(&state) {
-        gravity_stream::input::request_close(h);
+        window::request_close(h);
     }
     Ok(())
 }
@@ -898,12 +895,14 @@ async fn modpack_install(
 
 // ---------- CurseForge ----------
 
+#[cfg(feature = "personal")]
 fn cf_id(id: &str) -> Res<u64> {
     id.trim_start_matches("cf:")
         .parse()
         .map_err(|_| "That isn't a CurseForge project".to_string())
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn curseforge_search(
     profile_id: Option<String>,
@@ -912,7 +911,6 @@ async fn curseforge_search(
     sort: Option<String>,
     kind: String,
 ) -> Res<modrinth::SearchResult> {
-    personal_only()?;
     let p = match profile_id {
         Some(id) => Some(profiles::get(&id).map_err(errx)?),
         None => None,
@@ -928,22 +926,23 @@ async fn curseforge_search(
     .map_err(errx)
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn curseforge_project(id: String) -> Res<modrinth::Project> {
-    personal_only()?;
     curseforge::project(cf_id(&id)?).await.map_err(errx)
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 fn curseforge_installed(
     profile_id: String,
     kind: modrinth::Kind,
     world: Option<String>,
 ) -> Res<Vec<String>> {
-    personal_only()?;
     curseforge::installed(&profile_id, kind, world.as_deref()).map_err(errx)
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn curseforge_install(
     profile_id: String,
@@ -951,20 +950,19 @@ async fn curseforge_install(
     kind: modrinth::Kind,
     world: Option<String>,
 ) -> Res<modrinth::Installed> {
-    personal_only()?;
     let p = profiles::get(&profile_id).map_err(errx)?;
     curseforge::install(&p, cf_id(&project_id)?, kind, world.as_deref())
         .await
         .map_err(errx)
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn curseforge_modpack_install(
     app: AppHandle,
     project_id: String,
     title: String,
 ) -> Res<curseforge::ModpackInstalled> {
-    personal_only()?;
     let progress = progress_fn(&app);
     curseforge::install_modpack(cf_id(&project_id)?, &title, &progress)
         .await
@@ -973,21 +971,23 @@ async fn curseforge_modpack_install(
 
 // ---------- Lunar mod sync ----------
 
+#[cfg(feature = "personal")]
 #[derive(Serialize)]
 struct SyncResult {
     status: gravity_core::lunar_sync::Status,
     added: Vec<String>,
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 fn lunar_sync_status(profile_id: String) -> Res<gravity_core::lunar_sync::Status> {
     let p = profiles::get(&profile_id).map_err(errx)?;
     Ok(gravity_core::lunar_sync::status(&p))
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn set_lunar_sync(app: AppHandle, profile_id: String, on: bool) -> Res<SyncResult> {
-    personal_only()?;
     use gravity_core::lunar_sync;
     let mut p = profiles::get(&profile_id).map_err(errx)?;
     let (p, added) = tokio::task::spawn_blocking(move || -> anyhow::Result<_> {
@@ -1018,10 +1018,10 @@ async fn set_lunar_sync(app: AppHandle, profile_id: String, on: bool) -> Res<Syn
     })
 }
 
+#[cfg(feature = "personal")]
 /// Links Lunar imports made before sync existed. Returns one line per profile.
 #[tauri::command]
 async fn lunar_sync_all() -> Res<Vec<String>> {
-    personal_only()?;
     let r = tokio::task::spawn_blocking(gravity_core::lunar_sync::sync_all)
         .await
         .map_err(err)?;
@@ -1039,6 +1039,7 @@ async fn lunar_sync_all() -> Res<Vec<String>> {
 
 // ---------- remote play ----------
 
+#[cfg(feature = "personal")]
 #[derive(Serialize)]
 struct StreamStatus {
     running: bool,
@@ -1049,6 +1050,7 @@ struct StreamStatus {
     note: Option<String>,
 }
 
+#[cfg(feature = "personal")]
 fn stream_config(cfg: &Settings) -> gravity_stream::StreamConfig {
     gravity_stream::StreamConfig {
         local_port: cfg.stream.port,
@@ -1062,9 +1064,9 @@ fn stream_config(cfg: &Settings) -> gravity_stream::StreamConfig {
     }
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn stream_start(app: AppHandle) -> Res<StreamStatus> {
-    personal_only()?;
     let state = app.state::<AppState>();
     let cfg = settings::load();
     let sc = stream_config(&cfg);
@@ -1073,7 +1075,7 @@ async fn stream_start(app: AppHandle) -> Res<StreamStatus> {
         let running = state.running.clone();
         let target: gravity_stream::TargetFn = Arc::new(move || {
             let pid = running.lock().unwrap().as_ref()?.pid;
-            gravity_stream::input::find_window_for_pid(pid)
+            window::find_window_for_pid(pid)
         });
         *guard = Some(
             gravity_stream::start(sc.clone(), target)
@@ -1104,6 +1106,7 @@ async fn stream_start(app: AppHandle) -> Res<StreamStatus> {
     })
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn stream_stop(app: AppHandle) -> Res<()> {
     let state = app.state::<AppState>();
@@ -1119,6 +1122,7 @@ async fn stream_stop(app: AppHandle) -> Res<()> {
     Ok(())
 }
 
+#[cfg(feature = "personal")]
 #[tauri::command]
 async fn stream_status(app: AppHandle) -> Res<StreamStatus> {
     let state = app.state::<AppState>();
@@ -1183,27 +1187,39 @@ fn main() {
             app_info,
             get_settings,
             save_settings,
+            #[cfg(feature = "personal")]
             set_ai_token,
+            #[cfg(feature = "personal")]
             set_curseforge_key,
+            #[cfg(feature = "personal")]
             curseforge_search,
+            #[cfg(feature = "personal")]
             curseforge_project,
+            #[cfg(feature = "personal")]
             curseforge_installed,
+            #[cfg(feature = "personal")]
             curseforge_install,
+            #[cfg(feature = "personal")]
             curseforge_modpack_install,
             news_list,
             news_notes,
+            #[cfg(feature = "personal")]
             ai_ask,
+            #[cfg(feature = "personal")]
             ai_models,
             list_versions,
             list_profiles,
             create_profile,
+            #[cfg(feature = "personal")]
             lunar_sync_status,
             modpack_picks,
             modpack_search,
             modpack_install,
             modrinth_install_kind,
             profile_worlds,
+            #[cfg(feature = "personal")]
             set_lunar_sync,
+            #[cfg(feature = "personal")]
             lunar_sync_all,
             loader_versions,
             update_profile,
@@ -1239,8 +1255,11 @@ fn main() {
             vanilla_play,
             lunar_scan,
             lunar_import,
+            #[cfg(feature = "personal")]
             stream_start,
+            #[cfg(feature = "personal")]
             stream_stop,
+            #[cfg(feature = "personal")]
             stream_status,
             open_url,
             open_profile_folder,

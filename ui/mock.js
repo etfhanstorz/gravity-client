@@ -6,7 +6,7 @@ if (!window.__TAURI__) {
     { id: "26-2-lunar", name: "26.2 (Lunar)", game_version: "26.2", loader: "fabric", imported_from: "C:/Users/me/.lunarclient/profiles/26.2" },
   ];
   const mods = [
-    { file: "sodium-fabric-0.7.jar", enabled: true, id: "sodium", name: "Sodium", version: "0.7.1", description: "Modern rendering engine and client-side optimization mod", authors: ["JellySquid"], size: 1210000 },
+    { file: "sodium-fabric-0.7.jar", enabled: true, id: "sodium", name: "Sodium", version: "0.7.2", description: "Modern rendering engine and client-side optimization mod", authors: ["JellySquid"], size: 1210000 },
     { file: "iris-1.9.jar", enabled: true, id: "iris", name: "Iris", version: "1.9.2", description: "Shaders that work with Sodium", authors: ["coderbot", "IMS"], size: 2900000 },
     { file: "appleskin-fabric-mc26.2-3.0.10.jar", enabled: true, id: "appleskin", name: "AppleSkin", version: "3.0.10", description: "Food and saturation in the HUD", authors: ["squeek502"], size: 98000 },
     { file: "modmenu-15.0.jar", enabled: true, id: "modmenu", name: "Mod Menu", version: "15.0.0", description: "Adds a mod menu to view the list of mods you have installed", authors: ["Prospector"], size: 640000, pending: "disable" },
@@ -110,14 +110,14 @@ if (!window.__TAURI__) {
     modrinth_install_kind: (a) => new Promise((r) => setTimeout(() => r({ files: ["pack.zip"], added: a.kind === "shader" ? ["iris-1.9.jar", "sodium-0.7.jar"] : [], note: a.kind === "resourcepack" ? "Turn it on in the game: Options > Resource Packs" : null }), 600)),
     modpack_install: (a) => new Promise((r) => setTimeout(() => r({ id: "pack", name: a.title, game_version: "1.21.1", loader: "fabric" }), 900)),
     // ?edition=public previews the public (GitHub) build.
-    app_info: () => ({ edition: PUBLIC ? "public" : "personal", version: "0.7.1" }),
+    app_info: () => ({ edition: PUBLIC ? "public" : "personal", version: "0.7.2" }),
     app_update_status: () => PUBLIC
       ? (localStorage.getItem("mock-upd") === "current"
-        ? { version: "0.7.1", built: 0, source: "GitHub", state: "current", changed: [], changed_count: 0, last_change: null }
-        : { version: "0.7.1", built: 0, source: "GitHub", state: "ready", changed: [], changed_count: 0, last_change: null, new_version: "0.7.2", notes: "Fixes Discover on slow connections.\nAdds the Alpha & Beta filter." })
+        ? { version: "0.7.2", built: 0, source: "GitHub", state: "current", changed: [], changed_count: 0, last_change: null }
+        : { version: "0.7.2", built: 0, source: "GitHub", state: "ready", changed: [], changed_count: 0, last_change: null, new_version: "0.7.3", notes: "Fixes Discover on slow connections.\nAdds the Alpha & Beta filter." })
       : localStorage.getItem("mock-upd") === "current"
-      ? { version: "0.7.1", built: Date.now() / 1000 - 60, source: "C:\\src\\gravity-client", state: "current", changed: [], changed_count: 0, last_change: null }
-      : { version: "0.7.1", built: Date.now() / 1000 - 7200, source: "C:\\src\\gravity-client", state: "ready", changed: ["app/src/main.rs", "app/src/updater.rs (new)", "crates/gravity-core/src/compat.rs", "ui/app.js", "ui/index.html", "ui/style.css"], changed_count: 6, last_change: Date.now() / 1000 - 600 },
+      ? { version: "0.7.2", built: Date.now() / 1000 - 60, source: "C:\\src\\gravity-client", state: "current", changed: [], changed_count: 0, last_change: null }
+      : { version: "0.7.2", built: Date.now() / 1000 - 7200, source: "C:\\src\\gravity-client", state: "ready", changed: ["app/src/main.rs", "app/src/updater.rs (new)", "crates/gravity-core/src/compat.rs", "ui/app.js", "ui/index.html", "ui/style.css"], changed_count: 6, last_change: Date.now() / 1000 - 600 },
     app_update_start: () => { localStorage.setItem("mock-upd", "current"); return null; },
     check_updates: () => [{ new_file: "sodium-fabric-0.7.1.jar" }], modrinth_installed: () => ["AANobbMI"],
     mod_issues: () => JSON.parse(localStorage.getItem("mock-issues-fixed") || "false") ? [

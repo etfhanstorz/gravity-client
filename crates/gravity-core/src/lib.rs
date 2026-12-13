@@ -5,11 +5,14 @@
 //! - `instances/<id>/instance.json` + `instances/<id>/.minecraft/`: one per profile
 //! - `settings.json`, `accounts.json`
 
+#[cfg(feature = "personal")]
 pub mod ai;
 pub mod auth;
 pub mod compat;
+#[cfg(feature = "personal")]
 pub mod curseforge;
 pub mod forge;
+#[cfg(feature = "personal")]
 pub mod game_log;
 pub mod install;
 pub mod java;
