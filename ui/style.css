@@ -684,11 +684,6 @@ body.compact .side-art { display: none; }
 .upd-files #upd-list { margin-top: 8px; max-height: 180px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--muted); }
 
 /* Game output panel */
-.out-drawer { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 20px; }
-.out-drawer h2 { font-size: 20px; }
-.out-drawer .row { gap: 8px; }
-.out-drawer p { margin: 0; font-size: 13px; }
-.out-drawer #log { flex: 1; height: auto; min-height: 0; }
 
 /* Editions: the public build (GitHub release) leaves out personal-only parts. */
 [data-public] {display:none}
@@ -699,3 +694,17 @@ body.compact .side-art { display: none; }
 .banner.preview { max-width: 1180px; margin: 0 auto 14px; }
 .banner.preview .preview-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #fff; flex: none; }
 .banner.preview .preview-ic svg { width: 18px; height: 18px; }
+
+/* Play page */
+.hero { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; border-radius: var(--r-card); border: 1px solid var(--stroke); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 40%, #0d0d12), #0d0d12); min-height: 300px; padding: 28px 30px; }
+.hero .art { position: absolute; inset: 0; background-size: cover; background-position: center 35%; opacity: 0; transition: opacity .5s; }
+.hero .art.on { opacity: 1; }
+.hero .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,8,12,.82) 0%, rgba(8,8,12,.35) 50%, transparent 100%), linear-gradient(0deg, rgba(8,8,12,.6), transparent 60%); }
+.hero h1 { position: relative; font-size: 32px; font-weight: 600; margin: 0; color: #fff; }
+.hero .meta { position: relative; display: flex; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 14px; }
+.tile { display: flex; align-items: center; gap: 12px; cursor: pointer; transition: border-color .15s, transform .15s; }
+.tile:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); transform: translateY(-1px); }
+.tile .ti { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.tile .ti svg { width: 18px; height: 18px; }
+.tile .tt { font-weight: 600; }

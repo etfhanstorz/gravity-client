@@ -45,7 +45,7 @@ $("win-close").onclick = () => win.close();
 function go(page) {
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + page));
   document.querySelectorAll("nav#side button").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-  ({ ai: loadAi, mods: loadMods, discover: () => state.disc.offset === 0 && search(), profiles: renderProfiles, stream: loadStream,
+  ({ ai: loadAi, play: renderHero, mods: loadMods, discover: () => state.disc.offset === 0 && search(), profiles: renderProfiles, stream: loadStream,
      lunar: () => !$("lunar-list").children.length && scanLunar(), accounts: loadAccounts, vanilla: loadVanilla, settings: loadSettingsForm }[page] || (() => {}))();
 }
 document.querySelectorAll("[data-page]").forEach((b) => b.addEventListener("click", () => go(b.dataset.page)));
@@ -101,13 +101,17 @@ async function renderHero() {
   if (where) { cont.textContent = "Continue: " + where.split(":").slice(1).join(":"); cont.onclick = () => launch(where); }
   $("side-art-name").textContent = p ? p.name : "No profile yet";
   $("side-art-ver").textContent = p ? `${p.game_version} · ${loaderName(p.loader)}` : "";
-  $("side-art").onclick = openOutput;
+  $("side-art").onclick = () => go("play");
+  $("hero-name").textContent = p ? p.name : "Make a profile to start";
+  $("hero-meta").innerHTML = p
+    ? `<span class="pill accent">Minecraft ${esc(p.game_version)}</span><span class="pill">${LOADER_ICON[p.loader] || LOADER_ICON.vanilla}${loaderName(p.loader)}${p.loader_version ? " " + esc(p.loader_version) : ""}</span>${p.imported_from ? '<span class="pill">From Lunar</span>' : ""}`
+    : `<span class="pill">Profiles page → New profile, or bring one over from Lunar</span>`;
   versionArt(p?.game_version || "").then((a) => {
     if (profile()?.id !== p?.id) return;
-    const el = $("hero-art");
-    if (!a) { el.classList.remove("on"); $("side-art").title = "Game output"; return; }
+    const el = $("hero-art"), banner = $("hero-banner");
+    if (!a) { el.classList.remove("on"); banner.classList.remove("on"); $("side-art").title = "Go to the Play page"; return; }
     const img = new Image();
-    img.onload = () => { el.style.backgroundImage = `url("${a.image}")`; el.classList.add("on"); $("side-art").title = `${a.title}. Click for the game output`; };
+    img.onload = () => { el.style.backgroundImage = `url("${a.image}")`; el.classList.add("on"); banner.style.backgroundImage = `url("${a.image}")`; banner.classList.add("on"); $("side-art").title = `${a.title}. Click for the Play page`; };
     img.src = a.image;
   });
   if (p) {
@@ -251,7 +255,7 @@ async function launch(quickPlay = null) {
 }
 $("play-btn").onclick = () => launch();
 $("stop-btn").onclick = () => call("stop_game", { force: false });
-$("mods-restart").onclick = async () => { await call("restart_with_changes"); toast("Saving and restarting Minecraft…"); };
+$("restart-btn").onclick = $("mods-restart").onclick = async () => { await call("restart_with_changes"); toast("Saving and restarting Minecraft…"); };
 
 async function refreshStatus() {
   const s = state.status = await call("game_status", {}, true);
@@ -264,6 +268,7 @@ async function refreshStatus() {
   $("stop-btn").classList.toggle("hidden", !s.running);
   $("profile-pick").disabled = busy;
   $("mods-banner").classList.toggle("hidden", !(s.running && s.profile_id === state.selected));
+  $("restart-banner").classList.toggle("hidden", !(s.running && s.changes_pending));
   if (!s.launching) $("play-progress").classList.add("hidden");
   renderHero();
 }
@@ -279,7 +284,7 @@ listen("progress", ({ payload: p }) => {
 listen("game-changed", refreshStatus);
 listen("launch-error", ({ payload }) => toast(String(payload), "bad"));
 listen("game-exit", ({ payload }) => {
-  if (payload.code && payload.code !== 0) toast(`Minecraft closed with code ${payload.code}. Click the picture above Play to see the game output.`, "bad");
+  if (payload.code && payload.code !== 0) toast(`Minecraft closed with code ${payload.code}. Open the Play page to see the game output.`, "bad");
   loadProfiles();
 });
 const log = $("log");
@@ -293,8 +298,6 @@ listen("game-log", ({ payload }) => {
   if (stick) log.scrollTop = log.scrollHeight;
 });
 $("log-clear").onclick = () => (log.innerHTML = "");
-// Game output panel: opens from the profile picture above Play.
-function openOutput() { closeDrawer(); $("out-drawer").classList.add("on"); $("drawer-scrim").classList.add("on"); log.scrollTop = log.scrollHeight; }
 
 // ---------- mods ----------
 const ICONS = {
@@ -692,8 +695,8 @@ function markInstalled() {
 }
 
 // project detail drawer
-function closeDrawer() { $("drawer").classList.remove("on"); $("out-drawer").classList.remove("on"); $("drawer-scrim").classList.remove("on"); }
-$("drawer-x").onclick = $("out-x").onclick = closeDrawer; $("drawer-scrim").onclick = closeDrawer;
+function closeDrawer() { $("drawer").classList.remove("on"); $("drawer-scrim").classList.remove("on"); }
+$("drawer-x").onclick = closeDrawer; $("drawer-scrim").onclick = closeDrawer;
 $("lightbox").onclick = () => $("lightbox").classList.add("hidden");
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
@@ -1251,7 +1254,7 @@ $("set-save").onclick = async () => {
     clearTimeout(themeSave); themeSave = setTimeout(() => call("save_settings", { value: state.settings }, true), 300);
   });
   await loadProfiles();
-  go("mods");
+  go("play");
   if (personal) call("lunar_sync_all", {}, true).then(async (lines) => {
     if (!lines.length) return;
     lines.forEach((l) => toast(l, /couldn't/.test(l) ? "bad" : "ok"));
