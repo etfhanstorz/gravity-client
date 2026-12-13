@@ -1,0 +1,30 @@
+[package]
+name = "gravity-client"
+version.workspace = true
+edition.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1"
+gravity-core = { path = "../crates/gravity-core" }
+gravity-stream = { path = "../crates/gravity-stream" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["full"] }
+tauri-plugin-updater = { version = "2", optional = true }
+
+# Two editions from the same code (see README, "Editions"):
+#   personal (default): every feature; updates from the source folder.
+#   public: what the GitHub release ships; updates from GitHub Releases.
+#   cargo build -p gravity-client --no-default-features --features public
+[features]
+default = ["personal"]
+personal = []
+public = ["dep:tauri-plugin-updater"]
+
+[[example]]
+name = "update_check"
+required-features = ["public"]

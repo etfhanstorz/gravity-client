@@ -1,0 +1,64 @@
+# Builds the public edition and publishes it as a GitHub release.
+# Started by pushing a version tag (scripts/release.ps1 does that):
+#   git tag -a v0.3.0 -m "What's new"  &&  git push origin v0.3.0
+#
+# Needs, under Settings > Secrets and variables > Actions:
+#   secret   TAURI_SIGNING_PRIVATE_KEY   the update signing key (signs installers
+#                                        so Gravity's updater accepts them)
+#   variable GRAVITY_MS_CLIENT_ID        the Azure app ID for Microsoft sign-in
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches Cargo.toml
+        id: ver
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} doesn't match version $v in Cargo.toml" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Tauri's packaging tool
+        run: |
+          if (-not (Get-Command cargo-tauri -ErrorAction SilentlyContinue)) { cargo install tauri-cli --version "^2" --locked }
+
+      - name: Build the public edition
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          GRAVITY_MS_CLIENT_ID: ${{ vars.GRAVITY_MS_CLIENT_ID }}
+        run: |
+          if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { throw "The TAURI_SIGNING_PRIVATE_KEY secret isn't set" }
+          cargo tauri build --ci --features public --config tauri.public.conf.json -- --no-default-features
+          if ($LASTEXITCODE) { throw "Build failed" }
+
+      - name: Pack and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $v = "${{ steps.ver.outputs.version }}"
+          git fetch --force origin "refs/tags/${tag}:refs/tags/${tag}"
+          $notes = (git tag -l --format='%(contents)' $tag | Out-String).Trim()
+          ./scripts/package-release.ps1 -Bundle target/release/bundle/nsis -Out out `
+            -UrlBase "https://github.com/${{ github.repository }}/releases/download/$tag" -Notes $notes
+          $header = (Get-Content -Raw .github/release-header.md).Replace("{version}", $v).Replace("{repo}", "${{ github.repository }}")
+          [IO.File]::WriteAllText("$PWD/body.md", $header + "`n" + $notes + "`n")
+          gh release create $tag out/* --title "Gravity $v" --notes-file body.md

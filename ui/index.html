@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gravity Client</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="anim-bg">
+<div id="bg"></div>
+
+<header id="titlebar" data-tauri-drag-region>
+  <div class="logo-mark" data-tauri-drag-region><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10.5" ry="4" stroke="currentColor" stroke-width="1.6" transform="rotate(-24 12 12)"/></svg></div>
+  <div class="logo" data-tauri-drag-region>Gravity Client</div>
+  <div class="spacer" data-tauri-drag-region></div>
+  <button class="winbtn" id="win-min" title="Minimize"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+  <button class="winbtn" id="win-max" title="Maximize"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+  <button class="winbtn close" id="win-close" title="Close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+</header>
+
+<div id="shell">
+  <nav id="side">
+    <button data-page="mods" class="active"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l6.5 3.6v7.8L10 17.5l-6.5-3.6V6.1z"/><path d="M3.5 6.1 10 9.7l6.5-3.6M10 9.7v7.8"/></svg><span class="label">Mods</span></button>
+    <button data-page="discover"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.8" cy="8.8" r="5.3"/><path d="M12.7 12.7l4.3 4.3"/></svg><span class="label">Discover</span></button>
+    <button data-page="profiles"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5.8" height="5.8" rx="1.4"/><rect x="11.2" y="3" width="5.8" height="5.8" rx="1.4"/><rect x="3" y="11.2" width="5.8" height="5.8" rx="1.4"/><rect x="11.2" y="11.2" width="5.8" height="5.8" rx="1.4"/></svg><span class="label">Profiles</span></button>
+    <button data-page="vanilla"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.6l6.4 3.4v8L10 17.4 3.6 14V6z"/><path d="M3.6 6 10 9.4 16.4 6M10 9.4v8"/><path d="M3.6 8.6 10 12l6.4-3.4" stroke-dasharray="1.6 1.6"/></svg><span class="label">Vanilla</span></button>
+    <button data-page="ai" data-personal><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2.8l1.3 3.6a2 2 0 001.2 1.2l3.6 1.3-3.6 1.3a2 2 0 00-1.2 1.2l-1.3 3.6-1.3-3.6a2 2 0 00-1.2-1.2L2.4 8.9 6 7.6a2 2 0 001.2-1.2z"/><path d="M15 12.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span class="label">Ask AI</span></button>
+    <div class="section">Make it yours</div>
+    <button data-page="customize"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8a7.2 7.2 0 100 14.4c.9 0 1.4-.7 1.4-1.4 0-.4-.2-.7-.4-1-.2-.3-.4-.6-.4-1 0-.8.6-1.4 1.4-1.4h1.6a4.6 4.6 0 004.6-4.6C18.2 5.6 14.5 2.8 10 2.8z"/><circle cx="6.4" cy="9.6" r=".9" fill="currentColor" stroke="none"/><circle cx="8.6" cy="6.2" r=".9" fill="currentColor" stroke="none"/><circle cx="12.3" cy="6" r=".9" fill="currentColor" stroke="none"/></svg><span class="label">Customize</span></button>
+    <button data-page="stream" data-personal><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="10" rx="1.6"/><path d="M7 16.5h6M10 13.5v3"/><path d="M8.6 6.6v3.8l3.2-1.9z" fill="currentColor" stroke="none"/></svg><span class="label">Remote Play</span></button>
+    <button data-page="lunar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16.6 11.6A6.8 6.8 0 018.4 3.4a6.8 6.8 0 108.2 8.2z"/></svg><span class="label">From Lunar</span></button>
+    <div class="grow"></div>
+    <div class="side-play" id="side-play">
+      <div class="side-art" id="side-art" title="Game output"><div class="img" id="hero-art"></div><div class="cap"><b id="side-art-name"></b><span id="side-art-ver"></span></div></div>
+      <div id="play-progress" class="hidden"><div class="msg" id="progress-msg"></div><div class="progress"><div id="progress-bar"></div></div></div>
+      <select id="profile-pick" title="Profile to play"></select>
+      <button class="btn primary play" id="play-btn"><svg viewBox="0 0 20 20"><path d="M6.5 4.2v11.6L16 10z" fill="currentColor"/></svg><span class="label" id="play-label">Play</span></button>
+      <button class="btn hidden" id="continue-btn"></button>
+      <button class="btn danger hidden" id="stop-btn"><svg viewBox="0 0 20 20"><rect x="5.5" y="5.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg><span class="label">Close game</span></button>
+    </div>
+    <button data-page="settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 2.8h3.4l.5 2.1 1.2.7 2.1-.6 1.7 2.9-1.6 1.5v1.2l1.6 1.5-1.7 2.9-2.1-.6-1.2.7-.5 2.1H8.3l-.5-2.1-1.2-.7-2.1.6-1.7-2.9 1.6-1.5V9.4L2.8 7.9l1.7-2.9 2.1.6 1.2-.7z"/><circle cx="10" cy="10" r="2.4"/></svg><span class="label">Settings</span></button>
+    <div id="acct-chip" data-page="accounts"><img id="acct-head" alt=""><div class="label"><div class="n" id="acct-name">No account</div><div class="k" id="acct-kind">Sign in to play</div></div></div>
+  </nav>
+
+  <main>
+    <div id="allow-banner" class="banner allow hidden">
+      <div class="allow-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></div>
+      <div class="grow"><b>You're allowlisted!</b> <span class="muted" id="allow-text"></span></div>
+      <button class="btn primary" id="allow-go">Sign in</button>
+    </div>
+    <div id="upd-banner" class="banner upd hidden">
+      <div class="upd-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9M6 9l4 4 4-4M4.5 16h11"/></svg></div>
+      <div class="grow"><b>Gravity update ready</b> <span class="muted" id="upd-text"></span></div>
+      <button class="btn" id="upd-later">Later</button>
+      <button class="btn primary" id="upd-go">Update now</button>
+    </div>
+    <!-- MODS -->
+    <section class="page active" id="page-mods">
+      <div class="page-head">
+        <div><h1>Mods <span class="pill ok hidden" id="mods-sync" title="This profile uses the same mods folder as its Lunar profile: changes here show up in Lunar too." style="vertical-align:middle;font-size:12px"></span></h1><p class="lead">Switch mods on and off or remove them, even while the game is open.</p></div>
+        <div class="head-actions"><select id="mods-profile"></select><button class="btn primary" data-goto="discover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Get mods</button></div>
+      </div>
+      <div id="mods-banner" class="banner hidden">
+        <div class="grow">The game is running. Your changes are saved now and take effect when you restart it.</div>
+        <button class="btn primary" id="mods-restart">Restart with changes</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="ms-on">0</div><div class="l"><span class="dot on"></span>On</div></div>
+        <div class="stat"><div class="v" id="ms-off">0</div><div class="l"><span class="dot"></span>Off</div></div>
+        <div class="stat"><div class="v" id="ms-size">0 MB</div><div class="l">Total size</div></div>
+        <button class="stat clickable" id="mods-updates"><div class="v" id="ms-upd">Check</div><div class="l">Updates</div></button>
+        <button class="stat clickable" id="mods-compat" title="What each mod needs, checked against this profile and your other mods"><div class="v" id="ms-compat">…</div><div class="l" id="ms-compat-l">Problems</div></button>
+      </div>
+      <div class="toolbar">
+        <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="mods-filter" placeholder="Filter mods"></div>
+        <div class="seg" id="mods-show"><button data-v="all" class="on">All</button><button data-v="on">On</button><button data-v="off">Off</button><button data-v="pending">Pending</button></div>
+        <select id="mods-sort" class="compact-select"><option value="name">Sort: Name</option><option value="enabled">Sort: On first</option><option value="size">Sort: Size</option></select>
+        <div style="flex:1"></div>
+        <div class="seg icons" id="mods-view">
+          <button data-v="list" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <button data-v="grid" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+        </div>
+        <label class="row small muted" title="Before each Play, Gravity updates your mods and adds anything a mod needs"><label class="switch"><input type="checkbox" id="mods-auto"><span></span></label>Auto-update</label>
+        <button class="btn sm" id="mods-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Folder</button>
+      </div>
+      <div id="updates-box" class="banner hidden"></div>
+      <div id="compat-box" class="compat hidden"></div>
+      <div class="modlist" id="mod-list"></div>
+    </section>
+
+    <!-- DISCOVER -->
+    <section class="page" id="page-discover">
+      <div class="disc-hero">
+        <h1>Discover</h1>
+        <div class="seg disc-source" id="disc-source" title="Where to search">
+          <button data-v="modrinth" class="on">Modrinth</button><button data-v="curseforge">CurseForge</button>
+        </div>
+        <div class="seg disc-kinds" id="disc-kind">
+          <button data-v="mod" class="on">Mods</button><button data-v="modpack">Modpacks</button><button data-v="shader">Shaders</button><button data-v="resourcepack">Resource packs</button><button data-v="datapack">Data packs</button>
+        </div>
+        <p class="lead" id="disc-lead">Mods from Modrinth that work with <b id="disc-target">this profile</b>. Required dependencies come along automatically.</p>
+        <div class="bigsearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="disc-q" placeholder="Search mods: shaders, minimap, performance...">
+          <select id="disc-profile"></select>
+        </div>
+        <div class="chips" id="disc-cats"></div>
+      </div>
+      <div class="disc-bar"><span class="muted small" id="disc-count"></span>
+        <label class="disc-world hidden" id="disc-world-wrap">World <select id="disc-world" class="compact-select"></select></label>
+        <button class="btn sm hidden" id="disc-refresh-picks" title="Look at your packs and mods again">Refresh picks</button>
+        <select id="disc-sort" class="compact-select"><option value="relevance">Sort: Relevance</option><option value="downloads">Sort: Downloads</option><option value="follows">Sort: Follows</option><option value="updated">Sort: Recently updated</option><option value="newest">Sort: Newest</option></select></div>
+      <div class="hits" id="hits"></div>
+      <div id="disc-sentinel"></div>
+    </section>
+
+    <!-- PROFILES -->
+    <section class="page" id="page-profiles">
+      <h1>Profiles</h1>
+      <p class="lead">Each profile has its own mods, worlds, packs and settings.</p>
+      <div class="card" style="margin-bottom:16px">
+        <h2>New profile</h2>
+        <div class="row wrap" style="align-items:flex-end">
+          <label class="field" style="flex:2;min-width:180px"><span>Name</span><input type="text" id="np-name" placeholder="Survival"></label>
+          <label class="field" style="flex:1;min-width:140px"><span>Minecraft</span><select id="np-version"></select></label>
+          <label class="field" style="flex:1;min-width:120px"><span>Loader</span><select id="np-loader"><option value="fabric">Fabric</option><option value="neoforge">NeoForge</option><option value="forge">Forge</option><option value="vanilla">Vanilla</option></select></label>
+          <label class="field" style="flex:1;min-width:150px" id="np-lv-wrap"><span>Loader build</span><select id="np-lv"><option value="">Newest stable</option></select></label>
+          <button class="btn primary" id="np-create">Create</button>
+        </div>
+      </div>
+      <div class="profiles" id="profile-list"></div>
+    </section>
+
+    <!-- VANILLA -->
+    <section class="page" id="page-vanilla">
+      <h1>Vanilla</h1>
+      <p class="lead">Plain Minecraft, no mods: every version ever released, from today back to Alpha, Beta and the very first test builds, plus Mojang's April Fools jokes. Each version gets its own worlds.</p>
+      <div class="van-lock hidden" id="van-lock">
+        <div class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="9" width="11" height="8" rx="1.6"/><path d="M7 9V6.6a3 3 0 016 0V9"/></svg></div>
+        <div class="grow"><b id="van-lock-t"></b><div class="muted small" id="van-lock-d"></div></div>
+        <button class="btn sm" id="van-lock-go"></button>
+      </div>
+      <div class="van-bar">
+        <div class="seg" id="van-filter"><button data-v="all" class="on">All</button><button data-v="release">Releases</button><button data-v="april_fools">April Fools</button><button data-v="old">Alpha &amp; Beta</button></div>
+        <label class="row small muted"><label class="switch"><input type="checkbox" id="van-snap"><span></span></label>Show snapshots</label>
+      </div>
+      <div class="van-list" id="van-list"><div class="empty">Loading versions…</div></div>
+    </section>
+
+    <!-- CUSTOMIZE -->
+    <section class="page" id="page-customize">
+      <h1>Customize</h1>
+      <p class="lead" data-personal>Every color, gradient and layout choice. Changes show live and save automatically.</p>
+      <p class="lead" data-public>Pick a theme. It changes straight away and is saved.</p>
+      <div class="cz">
+        <div class="sect">
+          <div class="card cz-presets"><h2>Presets</h2><div class="presets" id="presets"></div>
+            <div class="row" style="margin-top:12px" data-personal><button class="btn sm" id="th-save">Save current as preset</button><button class="btn sm" id="th-export">Copy theme</button><button class="btn sm" id="th-import">Paste theme</button></div></div>
+          <div class="card"><h2>Accent</h2>
+            <div class="two">
+              <label class="field"><span>Accent</span><div class="row"><input type="color" data-th="accent"><input type="text" data-th="accent"></div></label>
+              <label class="field"><span>Second accent</span><div class="row"><input type="color" data-th="accent2"><input type="text" data-th="accent2"></div></label>
+            </div>
+            <label class="field" style="margin-top:12px"><span>Button style</span>
+              <div class="seg" data-seg="buttonStyle"><button data-v="gradient">Gradient</button><button data-v="solid">Solid</button><button data-v="outline">Outline</button></div></label>
+            <label class="field" style="margin-top:12px"><span>Glow</span><input type="range" min="0" max="1" step=".05" data-th="glow"></label>
+          </div>
+          <div class="card"><h2>Background gradient</h2>
+            <div class="gradbar" id="gradbar"></div>
+            <div class="row wrap" style="margin:12px 0">
+              <div class="seg" data-seg="bgType"><button data-v="linear">Linear</button><button data-v="radial">Radial</button><button data-v="conic">Conic</button></div>
+              <label class="field" style="flex:1;min-width:160px"><span>Angle <b id="angle-v"></b></span><input type="range" min="0" max="360" data-th="bgAngle"></label>
+            </div>
+            <div class="stops" id="stops"></div>
+            <div class="row" style="margin-top:10px"><button class="btn sm" id="stop-add">+ Add color</button><button class="btn sm" id="stop-shuffle">Randomize</button></div>
+            <div class="row" style="margin-top:14px"><label class="switch"><input type="checkbox" data-th="animate"><span></span></label><span>Animate background</span>
+              <label class="field" style="flex:1;margin-left:14px"><span>Speed</span><input type="range" min="4" max="40" data-th="animSpeed" style="direction:rtl"></label></div>
+          </div>
+          <div class="card"><h2>Panels and text</h2>
+            <div class="two">
+              <label class="field"><span>Panel color</span><div class="row"><input type="color" data-th="panel"><input type="text" data-th="panel"></div></label>
+              <label class="field"><span>Text</span><div class="row"><input type="color" data-th="text"><input type="text" data-th="text"></div></label>
+              <label class="field"><span>Panel opacity</span><input type="range" min=".2" max="1" step=".02" data-th="panelOpacity"></label>
+              <label class="field"><span>Glass blur</span><input type="range" min="0" max="40" data-th="blur"></label>
+              <label class="field"><span>Corner roundness</span><input type="range" min="0" max="26" data-th="radius"></label>
+              <label class="field"><span>Font</span><select data-th="font">
+                <option>Segoe UI Variable</option><option>Bahnschrift</option><option>Cascadia Code</option><option>Consolas</option><option>Trebuchet MS</option><option>Georgia</option><option>Comic Sans MS</option></select></label>
+            </div>
+          </div>
+          <div class="card"><h2>Layout</h2>
+            <div class="grid">
+              <div class="row"><label class="switch"><input type="checkbox" data-th="compact"><span></span></label><span>Compact sidebar (icons only)</span></div>
+              <div class="row"><label class="switch"><input type="checkbox" data-th="sidebarRight"><span></span></label><span>Sidebar on the right</span></div>
+              <div class="row"><label class="switch"><input type="checkbox" data-th="showIcons"><span></span></label><span>Show mod icons</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="preview">
+          <div class="card">
+            <h2>Preview</h2>
+            <div class="mini"><div class="bgp" id="pv-bg"></div>
+              <div class="ui"><div class="sb"></div><div class="ct"><div class="hp"><b style="font-size:18px">Survival</b><div class="row"><span class="pill accent">26.4</span><span class="pill">Fabric</span></div><div><button class="btn primary">PLAY</button></div></div>
+              <div class="row"><div class="mod" style="flex:1;padding:8px"><div class="micon letter" style="width:28px;height:28px;font-size:13px;--h:210">S</div><div class="info"><div class="t" style="font-size:12px">Sodium</div></div><label class="switch"><input type="checkbox" checked><span></span></label></div></div></div></div>
+            </div>
+            <div class="row" style="margin-top:12px"><button class="btn sm" id="th-reset">Reset to Nebula</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STREAM -->
+    <section class="page" id="page-stream">
+      <h1>Remote Play</h1>
+      <p class="lead">Play this PC's Minecraft from any browser on your tailnet. Only your Tailscale devices can reach it, and it asks for your PIN.</p>
+      <div class="grid" style="grid-template-columns: 1.3fr 1fr">
+        <div class="card">
+          <div class="row between"><h2 style="margin:0">Stream</h2><span class="pill" id="st-pill">Off</span></div>
+          <div id="st-off" style="margin-top:14px"><p class="muted">Starting publishes Gravity on your tailnet with <code>tailscale serve</code> (HTTPS, tailnet only). Your existing serve entries are left alone.</p><button class="btn primary" id="st-start">Start streaming</button></div>
+          <div id="st-on" class="hidden" style="margin-top:14px">
+            <div class="muted small">Open on your other device</div>
+            <div class="row" style="margin:6px 0 14px"><div class="url" id="st-url" style="flex:1"></div><button class="btn sm" id="st-copy">Copy</button></div>
+            <div class="muted small">PIN</div><div class="code" id="st-pin" style="font-size:26px;margin:6px 0 14px"></div>
+            <div id="st-note" class="banner hidden" style="white-space:pre-wrap;user-select:text"></div>
+            <div class="row"><span class="pill" id="st-viewers">0 watching</span><div style="flex:1"></div><button class="btn danger" id="st-stop">Stop</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Quality</h2>
+          <div class="grid">
+            <label class="field"><span>Resolution</span><select id="sq-height"><option value="540">540p (weak Wi-Fi)</option><option value="720">720p</option><option value="900">900p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label>
+            <label class="field"><span>Frame rate</span><select id="sq-fps"><option>30</option><option>45</option><option>60</option></select></label>
+            <label class="field"><span>Bitrate <b id="sq-kbps-v"></b></span><input type="range" id="sq-kbps" min="2000" max="30000" step="500"></label>
+            <p class="muted small" style="margin:0">Changes apply the next time you start streaming. Tips: in the browser, click the game to control it, and use Fullscreen so Esc reaches the game.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LUNAR -->
+    <section class="page" id="page-lunar">
+      <h1>Move from Lunar Client</h1>
+      <p class="lead">Brings a Lunar profile's mods (with their on/off state), worlds, resource and shader packs, settings, servers and keybinds into a new Gravity profile. Lunar's copy isn't touched and Lunar's sign-in tokens are never read.</p>
+      <div class="toolbar"><button class="btn" id="lunar-scan">Rescan</button><label class="row small muted"><label class="switch"><input type="checkbox" id="lunar-all"><span></span></label>Show other profiles too</label></div>
+      <div id="lunar-progress" class="card hidden" style="margin-bottom:14px"><div class="msg small muted" id="lunar-msg"></div><div class="progress" style="margin-top:8px"><div id="lunar-bar"></div></div></div>
+      <div class="profiles" id="lunar-list"></div>
+    </section>
+
+    <!-- ACCOUNTS -->
+    <section class="page" id="page-accounts">
+      <h1>Accounts</h1>
+      <p class="lead">Sign in with the Microsoft account that owns Minecraft: Java Edition. You need one to play.</p>
+      <div class="row" style="margin-bottom:16px"><button class="btn primary" id="acc-ms">Sign in with Microsoft</button></div>
+      <div class="allow-note hidden" id="allow-note"><div class="spin"></div><div class="grow small" id="allow-note-text"></div><button class="btn sm" id="allow-check">Check now</button></div>
+      <div class="profiles" id="acc-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <!-- AI -->
+    <section class="page" id="page-ai">
+      <div class="ai-wrap">
+        <div class="ai-chat card">
+          <div class="ai-head">
+            <div class="ai-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></div>
+            <div class="grow"><div class="t">Gravity AI</div><div class="small muted" id="ai-sub">Knows the latest Minecraft news and your current profile</div></div>
+            <select id="ai-model" class="compact-select" title="Model"></select>
+            <label class="ai-think" title="Let the model reason before answering. Smarter on hard questions, but much slower."><input type="checkbox" id="ai-think"><span>Think</span></label>
+            <button class="btn sm" id="ai-new" title="Start over">New chat</button>
+          </div>
+          <div class="ai-log" id="ai-log"></div>
+          <form class="ai-compose" id="ai-form">
+            <button type="button" class="iconbtn ai-attach" id="ai-log-btn" title="Send my latest game log with the next question (it's sent on its own when you ask about a crash or error)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Log</span></button>
+            <textarea id="ai-q" rows="1" placeholder="Ask about Minecraft, an update, or your mods…"></textarea>
+            <button class="btn primary ai-send" id="ai-send" title="Send (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+          </form>
+        </div>
+        <aside class="ai-news">
+          <div class="row between"><h2 style="margin:0">Minecraft news</h2><button class="iconbtn" id="news-refresh" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button></div>
+          <div class="seg" id="news-filter"><button data-v="all" class="on">All</button><button data-v="news">News</button><button data-v="release">Releases</button><button data-v="snapshot">Snapshots</button></div>
+          <div id="news-list" class="news-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <h1>Settings</h1>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <div class="card grid">
+          <h2>Game</h2>
+          <label class="field"><span>Memory <b id="set-mem-v"></b></span><input type="range" id="set-mem" min="1024" max="16384" step="512"></label>
+          <label class="field" data-personal><span>Java arguments</span><input type="text" id="set-jvm"></label>
+          <label class="field"><span>After launching</span><select id="set-after"><option value="keep">Keep Gravity open</option><option value="minimize">Minimize Gravity</option></select></label>
+          <div class="row"><label class="switch"><input type="checkbox" id="set-snap"><span></span></label><span>Show snapshots and pre-releases</span></div>
+          <div class="row"><label class="switch"><input type="checkbox" id="set-auto-mods"><span></span></label><span>Update mods and fix problems before each launch <span class="muted small">(adds mods that other mods need)</span></span></div>
+          <div class="row" data-personal><label class="switch"><input type="checkbox" id="set-lunar"><span></span></label><span>Play starts Minecraft through Lunar Client <span class="muted small">(uses your Lunar sign-in, for testing until Mojang approves Gravity's)</span></span></div>
+        </div>
+        <div class="card grid">
+          <h2>Gravity updates</h2>
+          <div class="row"><div class="grow"><b id="upd-ver">Gravity</b><div class="small muted" id="upd-state">Checking…</div></div><button class="btn sm" id="upd-check">Check now</button><button class="btn primary sm hidden" id="upd-go2">Update now</button></div>
+          <details id="upd-files" class="upd-files hidden"><summary class="small muted">What changed</summary><div id="upd-list"></div></details>
+        </div>
+        <div class="card grid" data-personal>
+          <h2>Microsoft sign-in</h2>
+          <label class="field"><span>Azure application (client) ID</span><input type="text" id="set-client" placeholder="00000000-0000-0000-0000-000000000000"></label>
+          <p class="muted small" style="margin:0">Microsoft needs an app ID to sign in. Make a free one in the Azure portal (personal Microsoft accounts, "Allow public client flows" on), then request Minecraft API access from Mojang. The README has the steps.</p>
+        </div>
+      </div>
+      <div class="card grid" style="margin-top:14px" data-personal>
+        <h2>AI</h2>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <label class="field"><span>Ask address</span><input type="text" id="set-ai-url" placeholder="http://your-server/v1/ask"></label>
+          <label class="field"><span>Model list address</span><input type="text" id="set-ai-models" placeholder="http://your-server:8820/v1/models"></label>
+          <label class="field"><span>Default model</span><input type="text" id="set-ai-model" placeholder="gemma4:12b"></label>
+          <label class="field"><span>Token <b id="set-ai-has" class="muted small"></b></span><div class="row"><input type="password" id="set-ai-token" placeholder="Paste your token" autocomplete="off"><button class="btn" id="set-ai-token-save">Save token</button></div></label>
+        </div>
+        <p class="muted small" style="margin:0">Questions go only to this server, with the latest Minecraft news and your current profile's version and mod list. The token is stored in Gravity's settings file on this PC and never shown again here.</p>
+      </div>
+      <div class="card grid" style="margin-top:14px">
+        <h2>CurseForge</h2>
+        <label class="field"><span>API key <b id="set-cf-has" class="muted small"></b></span><div class="row"><input type="password" id="set-cf-key" placeholder="Paste your CurseForge API key" autocomplete="off"><button class="btn" id="set-cf-key-save">Save key</button></div></label>
+        <p class="muted small" style="margin:0">Discover can search CurseForge too, with a free key from <a href="#" id="set-cf-console">console.curseforge.com</a>. The key is stored in Gravity's settings file on this PC and never shown again here. Some authors only allow downloads from CurseForge itself; Gravity tells you when a file is one of those.</p>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="set-save">Save</button></div>
+    </section>
+  </main>
+</div>
+
+<div id="drawer-scrim" class="scrim"></div>
+<aside id="out-drawer" class="drawer out-drawer" aria-hidden="true">
+  <div class="row between"><h2>Game output</h2><div class="row"><button class="btn sm" id="log-clear">Clear</button><button class="btn icon" id="out-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+  <p class="muted">What Minecraft printed while it ran.<span data-personal> If it crashed, Ask AI → "Why did my game crash?" reads this for you.</span></p>
+  <div id="log"></div>
+</aside>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <button class="btn icon drawer-x" id="drawer-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="drawer-body"></div>
+</aside>
+<div id="lightbox" class="lightbox hidden"><img alt=""><div class="cap"></div></div>
+
+<dialog id="ms-dialog">
+  <h2>Sign in with Microsoft</h2>
+  <p class="muted">Your browser opened <b id="ms-uri"></b>. Enter this code there:</p>
+  <div class="code" id="ms-code"></div>
+  <div class="row"><div class="spin"></div><span class="muted small">Waiting for you to finish in the browser...</span></div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" id="ms-copy">Copy code</button><button class="btn" id="ms-cancel">Cancel</button></div>
+</dialog>
+
+<div id="toasts"></div>
+<script src="mock.js"></script>
+<script src="theme.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

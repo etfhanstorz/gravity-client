@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b14">
+<title>Gravity Stream</title>
+<style>
+  :root { --a1: #8b5cf6; --a2: #22d3ee; --bg: #07070d; --text: #eceaf6; --muted: #9a97b0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.4 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #gate { position: fixed; inset: 0; display: grid; place-items: center;
+    background: radial-gradient(1200px 600px at 20% 10%, #8b5cf633, transparent 60%),
+                radial-gradient(900px 500px at 90% 90%, #22d3ee26, transparent 60%), var(--bg); }
+  .card { width: min(360px, 90vw); padding: 28px; border-radius: 18px; background: #12121ccc;
+    border: 1px solid #ffffff14; backdrop-filter: blur(16px); text-align: center; }
+  .logo { font-weight: 800; font-size: 26px; letter-spacing: .5px;
+    background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; color: transparent; }
+  .sub { color: var(--muted); margin: 6px 0 20px; }
+  input { width: 100%; padding: 12px 14px; font-size: 22px; text-align: center; letter-spacing: 8px;
+    border-radius: 12px; border: 1px solid #ffffff22; background: #0b0b14; color: var(--text); outline: none; }
+  input:focus { border-color: var(--a1); }
+  button { margin-top: 14px; width: 100%; padding: 12px; border: 0; border-radius: 12px; font-weight: 600;
+    font-size: 15px; color: white; cursor: pointer; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  .err { color: #fb7185; min-height: 20px; margin-top: 10px; font-size: 13px; }
+  #stage { position: fixed; inset: 0; display: none; place-items: center; background: #000; }
+  canvas { max-width: 100vw; max-height: 100vh; width: 100%; height: 100%; object-fit: contain; cursor: none; }
+  #hud { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px;
+    align-items: center; padding: 6px 10px; border-radius: 999px; background: #0b0b14d9;
+    border: 1px solid #ffffff1a; font-size: 12px; color: var(--muted); transition: opacity .3s; z-index: 2; }
+  #hud.hide { opacity: 0; pointer-events: none; }
+  #hud b { color: var(--text); font-weight: 600; }
+  #hud button { width: auto; margin: 0; padding: 4px 10px; font-size: 12px; border-radius: 999px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+  .dot.live { background: #34d399; }
+  #msg { position: fixed; inset: auto 0 40px 0; text-align: center; color: var(--muted); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="gate">
+  <form class="card" id="pinForm">
+    <div class="logo">GRAVITY</div>
+    <div class="sub">Remote play</div>
+    <input id="pin" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" autofocus>
+    <button type="submit">Connect</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+<div id="stage">
+  <canvas id="view"></canvas>
+  <div id="hud"><span class="dot" id="dot"></span><span id="state">Connecting</span>
+    <span><b id="fps">0</b> fps</span><span><b id="kbps">0</b> Mb/s</span>
+    <button id="fs" type="button">Fullscreen</button></div>
+  <div id="msg">Click the game to control it. Esc opens the pause menu and frees your mouse.</div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const canvas = $("view"), ctx = canvas.getContext("2d", { desynchronized: true, alpha: false });
+let ws, decoder, configured = null, gotKey = false, frames = 0, bytes = 0, pin = localStorage.getItem("gravity-pin") || "";
+let dx = 0, dy = 0, hudTimer;
+
+if (!("VideoDecoder" in window)) {
+  $("err").textContent = "This browser can't decode video here. Open the https:// tailnet address in Chrome, Edge or Safari.";
+}
+$("pin").value = pin;
+$("pinForm").onsubmit = (e) => { e.preventDefault(); pin = $("pin").value.trim(); connect(); };
+if (pin && "VideoDecoder" in window) connect();
+
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+
+function codecFromSps(data) {
+  for (let i = 0; i + 4 < data.length; i++) {
+    if (data[i] === 0 && data[i + 1] === 0 && data[i + 2] === 1 && (data[i + 3] & 0x1f) === 7) {
+      const h = (b) => b.toString(16).padStart(2, "0");
+      return "avc1." + h(data[i + 4]) + h(data[i + 5]) + h(data[i + 6]);
+    }
+  }
+  return null;
+}
+
+function makeDecoder() {
+  decoder = new VideoDecoder({
+    output: (frame) => {
+      if (canvas.width !== frame.displayWidth || canvas.height !== frame.displayHeight) {
+        canvas.width = frame.displayWidth; canvas.height = frame.displayHeight;
+      }
+      ctx.drawImage(frame, 0, 0); frame.close(); frames++;
+    },
+    error: (e) => { console.warn(e); configured = null; gotKey = false; send({ t: "key" }); },
+  });
+}
+
+function onPacket(buf) {
+  const u8 = new Uint8Array(buf);
+  if (u8[0] !== 1) return;
+  const key = (u8[1] & 1) === 1, ts = new DataView(buf).getUint32(2, true), data = u8.subarray(6);
+  bytes += data.length;
+  if (key) {
+    const codec = codecFromSps(data);
+    if (codec && codec !== configured) {
+      if (!decoder || decoder.state === "closed") makeDecoder();
+      decoder.configure({ codec, optimizeForLatency: true, hardwareAcceleration: "prefer-hardware" });
+      configured = codec;
+    }
+    gotKey = true;
+  }
+  if (!gotKey || !decoder || decoder.state !== "configured") return;
+  if (decoder.decodeQueueSize > 3 && !key) return; // falling behind: skip to keep latency low
+  decoder.decode(new EncodedVideoChunk({ type: key ? "key" : "delta", timestamp: ts * 1000, data }));
+}
+
+function connect() {
+  $("err").textContent = "";
+  const url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?pin=" + encodeURIComponent(pin);
+  ws = new WebSocket(url);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => {
+    localStorage.setItem("gravity-pin", pin);
+    $("gate").style.display = "none"; $("stage").style.display = "grid";
+    makeDecoder(); showHud();
+  };
+  ws.onmessage = (ev) => {
+    if (typeof ev.data === "string") {
+      const m = JSON.parse(ev.data);
+      if (m.t === "status") {
+        const live = m.msg === "live";
+        $("dot").classList.toggle("live", live);
+        $("state").textContent = live ? "Live" : m.msg;
+      }
+    } else onPacket(ev.data);
+  };
+  ws.onclose = () => {
+    if ($("stage").style.display !== "grid") {
+      $("err").textContent = "Wrong PIN, or the stream isn't running.";
+      localStorage.removeItem("gravity-pin");
+      return;
+    }
+    $("state").textContent = "Reconnecting"; $("dot").classList.remove("live");
+    configured = null; gotKey = false;
+    setTimeout(connect, 1500);
+  };
+}
+
+setInterval(() => {
+  $("fps").textContent = frames; $("kbps").textContent = (bytes * 8 / 1e6).toFixed(1);
+  frames = 0; bytes = 0;
+}, 1000);
+
+// Mouse moves are batched once per animation frame.
+(function flush() {
+  if (dx || dy) { send({ t: "m", dx, dy }); dx = 0; dy = 0; }
+  requestAnimationFrame(flush);
+})();
+
+const locked = () => document.pointerLockElement === canvas;
+canvas.addEventListener("click", async () => {
+  if (locked()) return;
+  send({ t: "focus" });
+  try { await canvas.requestPointerLock({ unadjustedMovement: true }); }
+  catch { canvas.requestPointerLock(); }
+});
+document.addEventListener("pointerlockchange", () => {
+  $("msg").style.display = locked() ? "none" : "block";
+  if (locked()) hideHudSoon(); else { send({ t: "release" }); showHud(); if (!document.fullscreenElement) send({ t: "k", code: "Escape", down: true }), send({ t: "k", code: "Escape", down: false }); }
+});
+document.addEventListener("mousemove", (e) => { if (locked()) { dx += e.movementX; dy += e.movementY; } else showHud(); });
+canvas.addEventListener("mousedown", (e) => { if (locked()) { e.preventDefault(); send({ t: "b", b: e.button, down: true }); } });
+document.addEventListener("mouseup", (e) => { if (locked()) send({ t: "b", b: e.button, down: false }); });
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+document.addEventListener("wheel", (e) => { if (locked()) { e.preventDefault(); send({ t: "w", dy: Math.sign(e.deltaY) }); } }, { passive: false });
+document.addEventListener("keydown", (e) => {
+  if (!locked() && !document.fullscreenElement) return;
+  e.preventDefault();
+  if (!e.repeat) send({ t: "k", code: e.code, down: true });
+});
+document.addEventListener("keyup", (e) => {
+  if (!locked() && !document.fullscreenElement) return;
+  e.preventDefault(); send({ t: "k", code: e.code, down: false });
+});
+window.addEventListener("blur", () => send({ t: "release" }));
+document.addEventListener("visibilitychange", () => { if (document.hidden) send({ t: "release" }); else send({ t: "key" }); });
+
+$("fs").onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  await document.documentElement.requestFullscreen();
+  // In fullscreen, Esc goes to the game (hold Esc to leave fullscreen).
+  if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {});
+};
+function showHud() { $("hud").classList.remove("hide"); clearTimeout(hudTimer); if (locked()) hideHudSoon(); }
+function hideHudSoon() { clearTimeout(hudTimer); hudTimer = setTimeout(() => $("hud").classList.add("hide"), 2500); }
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+target/
+*.part
+dist/
+.claude/
+dist-public/
