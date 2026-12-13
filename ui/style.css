@@ -708,3 +708,14 @@ body.compact .side-art { display: none; }
 .tile .ti { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 .tile .ti svg { width: 18px; height: 18px; }
 .tile .tt { font-weight: 600; }
+.edition-public #side-play { display: none; }
+.hero-actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.hero-actions:empty { display: none; }
+.hero-actions select { width: 220px; }
+.hero-actions #play-progress { flex-basis: 100%; margin: 0 0 2px; }
+.hero-actions #play-progress .msg { color: rgba(255,255,255,.8); }
+.hero-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
+.hero-actions .btn svg { width: 16px; height: 16px; }
+.hero-actions .btn.hidden, .hero-actions #play-progress.hidden { display: none; }
+.hero-actions .btn.play { font-size: 15px; font-weight: 600; padding: 0 34px; min-height: 44px; letter-spacing: 0; }
+.hero-actions .btn:not(.primary):not(.danger) { background: rgba(8,8,12,.6); border-color: rgba(255,255,255,.18); color: #fff; }

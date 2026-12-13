@@ -1347,7 +1347,7 @@ dependencies = [
 
 [[package]]
 name = "gravity-client"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "gravity-core",
@@ -1362,7 +1362,7 @@ dependencies = [
 
 [[package]]
 name = "gravity-core"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "dirs 6.0.0",
@@ -1382,7 +1382,7 @@ dependencies = [
 
 [[package]]
 name = "gravity-stream"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "axum",

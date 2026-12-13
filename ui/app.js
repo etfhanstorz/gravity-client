@@ -1188,11 +1188,18 @@ $("upd-go").onclick = $("upd-go2").onclick = startUpdate;
 $("upd-later").onclick = () => { state.upd.later = Date.now() + 6 * 3600 * 1000; $("upd-banner").classList.add("hidden"); };
 $("upd-check").onclick = async () => { $("upd-state").textContent = "Checking…"; await checkUpdate(); };
 
+// The public edition has no Play button in the sidebar: the controls live on the Play page instead.
+function placePlay(inHero) {
+  const to = $(inHero ? "hero-actions" : "side-play");
+  ["play-progress", "profile-pick", "play-btn", "continue-btn", "stop-btn"].forEach((id) => to.appendChild($(id)));
+}
+
 // ---------- public edition preview (personal edition only) ----------
 // Puts the public edition's look over this one; the backend stays personal.
 function setPreview(on) {
   state.preview = on;
   document.body.classList.toggle("edition-public", on);
+  placePlay(on);
   $("preview-bar").classList.toggle("hidden", !on);
   if (state.upd.s) renderUpdate(state.upd.s);
   refreshStatus();
@@ -1242,6 +1249,7 @@ $("set-save").onclick = async () => {
   const personal = state.edition !== "public";
   if (!personal) {
     document.body.classList.add("edition-public");
+    placePlay(true);
     // Play through Lunar is personal-only.
     state.settings.play_with_lunar = false;
   }
