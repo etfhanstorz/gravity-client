@@ -4,3 +4,4 @@ dist/
 .claude/
 dist-public/
 dist-test/
+app/gen/

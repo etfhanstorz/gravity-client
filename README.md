@@ -1,10 +1,27 @@
 # Gravity Client
 
+**A free launcher for Minecraft: Java Edition.** Every version from the first test builds to 26.x, Fabric, NeoForge and Forge, Modrinth built in, one-click import from Lunar Client, and themes. Windows 10 and 11.
+
+**[Download the latest release](https://github.com/etfhanstorz/gravity-client/releases)** · [How to install](#download--install) · [What's in it](#editions)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/mods.png" alt="Mods: switch mods on and off, check updates and problems"></td>
+    <td><img src="docs/screenshots/discover.png" alt="Discover: search Modrinth for mods, modpacks, shaders and packs"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/profiles.png" alt="Profiles: each with its own mods, worlds and settings"></td>
+    <td><img src="docs/screenshots/customize.png" alt="Themes: pick a preset and it changes straight away"></td>
+  </tr>
+</table>
+
+*Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.*
+
 A Minecraft launcher for **every Minecraft: Java Edition version**: 26.x and whatever comes next, 1.21 back to 1.0, Beta, Alpha, and the first test builds (rd-132211), plus the April Fools versions. Each runs on the Java Mojang made for it (Java 8 up to 1.16, then 16, 17, 21 and 25), which Gravity downloads. Profiles can use **Fabric (1.14 and newer), NeoForge (1.20.2 and newer) or Forge (1.6.4 and newer)** (or no loader): Gravity runs their official installers itself, patching the game the way the Minecraft launcher does, and Discover and updates filter Modrinth by the profile's loader. It's written in Rust (Tauri 2) and has:
 
 - **Mods you can switch while you play.** Turn mods on or off, remove them, or download new ones from Modrinth (required dependencies come along) while the game is open. Then press **Restart with changes**: Gravity saves and closes Minecraft (the same as clicking X), applies the changes, reopens it and puts you back in the same world or server.
-- **Customize everything.** Accent colors, background gradients (linear, radial or conic, with as many color stops as you like, animated or still), panel color, opacity and glass blur, corner roundness, font, glow, button style, and the sidebar layout. It includes 9 presets, and you can save your own or copy and paste a theme as JSON.
-- **Remote Play over Tailscale.** Stream the game window to a browser on any of your tailnet devices and play with keyboard and mouse. The video is H.264, decoded by the browser.
+- **Customize everything** (nine theme presets in the public edition, the full editor in the personal one). Accent colors, background gradients (linear, radial or conic, with as many color stops as you like, animated or still), panel color, opacity and glass blur, corner roundness, font, glow, button style, and the sidebar layout. It includes 9 presets, and you can save your own or copy and paste a theme as JSON.
+- **Remote Play over Tailscale** (personal edition). Stream the game window to a browser on any of your tailnet devices and play with keyboard and mouse. The video is H.264, decoded by the browser.
 - **Move from Lunar Client.** Imports a Lunar profile's mods (with their on/off state), worlds, resource and shader packs, `options.txt`, servers and configs.
 
 ## Download & install

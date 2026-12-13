@@ -21,6 +21,10 @@ if (!window.__TAURI__) {
     icon_url: "", downloads: 1e7 / (i + 1), follows: 40000 / (i + 1), author: "someone", display_categories: ["fabric", ["optimization", "utility", "decoration"][i % 3], "quilt"],
     date_modified: new Date(Date.now() - i * 4 * 864e5).toISOString(), gallery: [], color: colors[i % colors.length] }));
   const PUBLIC = new URLSearchParams(location.search).get("edition") === "public";
+  // ?shots hides the update banner and ?page=discover opens a page, for README screenshots.
+  const Q = new URLSearchParams(location.search);
+  if (Q.has("shots")) { localStorage.setItem("mock-upd", "current"); localStorage.setItem("mock-issues-fixed", "true"); mods.forEach((m) => delete m.pending); }
+  if (Q.get("page")) setTimeout(() => document.querySelector(`nav#side [data-page=${Q.get("page")}]`)?.click(), 700);
   const handlers = {
     get_settings: () => ({ ...settings, has_curseforge_key: localStorage.getItem("mock-cf-key") === "1" }),
     set_curseforge_key: () => { localStorage.setItem("mock-cf-key", "1"); return null; },
@@ -106,14 +110,14 @@ if (!window.__TAURI__) {
     modrinth_install_kind: (a) => new Promise((r) => setTimeout(() => r({ files: ["pack.zip"], added: a.kind === "shader" ? ["iris-1.9.jar", "sodium-0.7.jar"] : [], note: a.kind === "resourcepack" ? "Turn it on in the game: Options > Resource Packs" : null }), 600)),
     modpack_install: (a) => new Promise((r) => setTimeout(() => r({ id: "pack", name: a.title, game_version: "1.21.1", loader: "fabric" }), 900)),
     // ?edition=public previews the public (GitHub) build.
-    app_info: () => ({ edition: PUBLIC ? "public" : "personal", version: "0.6.0" }),
+    app_info: () => ({ edition: PUBLIC ? "public" : "personal", version: "0.6.1" }),
     app_update_status: () => PUBLIC
       ? (localStorage.getItem("mock-upd") === "current"
-        ? { version: "0.6.0", built: 0, source: "GitHub", state: "current", changed: [], changed_count: 0, last_change: null }
-        : { version: "0.6.0", built: 0, source: "GitHub", state: "ready", changed: [], changed_count: 0, last_change: null, new_version: "0.6.1", notes: "Fixes Discover on slow connections.\nAdds the Alpha & Beta filter." })
+        ? { version: "0.6.1", built: 0, source: "GitHub", state: "current", changed: [], changed_count: 0, last_change: null }
+        : { version: "0.6.1", built: 0, source: "GitHub", state: "ready", changed: [], changed_count: 0, last_change: null, new_version: "0.6.2", notes: "Fixes Discover on slow connections.\nAdds the Alpha & Beta filter." })
       : localStorage.getItem("mock-upd") === "current"
-      ? { version: "0.6.0", built: Date.now() / 1000 - 60, source: "C:\\src\\gravity-client", state: "current", changed: [], changed_count: 0, last_change: null }
-      : { version: "0.6.0", built: Date.now() / 1000 - 7200, source: "C:\\src\\gravity-client", state: "ready", changed: ["app/src/main.rs", "app/src/updater.rs (new)", "crates/gravity-core/src/compat.rs", "ui/app.js", "ui/index.html", "ui/style.css"], changed_count: 6, last_change: Date.now() / 1000 - 600 },
+      ? { version: "0.6.1", built: Date.now() / 1000 - 60, source: "C:\\src\\gravity-client", state: "current", changed: [], changed_count: 0, last_change: null }
+      : { version: "0.6.1", built: Date.now() / 1000 - 7200, source: "C:\\src\\gravity-client", state: "ready", changed: ["app/src/main.rs", "app/src/updater.rs (new)", "crates/gravity-core/src/compat.rs", "ui/app.js", "ui/index.html", "ui/style.css"], changed_count: 6, last_change: Date.now() / 1000 - 600 },
     app_update_start: () => { localStorage.setItem("mock-upd", "current"); return null; },
     check_updates: () => [{ new_file: "sodium-fabric-0.7.1.jar" }], modrinth_installed: () => ["AANobbMI"],
     mod_issues: () => JSON.parse(localStorage.getItem("mock-issues-fixed") || "false") ? [
